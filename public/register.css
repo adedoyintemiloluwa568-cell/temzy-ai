@@ -1,0 +1,231 @@
+/* =================================
+   TEMZY AI - REGISTRATION DESIGN
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --black: #080808;
+    --card: #111111;
+    --gold: #d4af37;
+    --light-gold: #ffe69a;
+    --red: #8b0000;
+    --white: #ffffff;
+    --gray: #999999;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(
+            circle at top,
+            rgba(139, 0, 0, 0.18),
+            transparent 45%
+        ),
+        var(--black);
+    color: var(--white);
+}
+
+.register-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(
+        145deg,
+        #171717,
+        #0c0c0c
+    );
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 20px;
+    padding: 38px;
+    box-shadow:
+        0 0 30px rgba(212, 175, 55, 0.08),
+        0 20px 60px rgba(0, 0, 0, 0.7);
+}
+
+/* LOGO */
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.logo-icon {
+    font-size: 32px;
+    color: var(--gold);
+    text-shadow: 0 0 15px var(--gold);
+}
+
+.logo h1 {
+    font-size: 29px;
+    letter-spacing: 3px;
+    background: linear-gradient(
+        90deg,
+        #a87912,
+        #fff0a8,
+        #c99a24
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.logo h1 span {
+    color: #ffffff;
+}
+
+/* HEADING */
+
+.heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.heading h2 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.heading p {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.6;
+}
+
+/* INPUTS */
+
+.input-group {
+    margin-bottom: 19px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--light-gold);
+    margin-bottom: 9px;
+}
+
+.input-group input {
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+    border: 1px solid #333;
+    border-radius: 9px;
+    outline: none;
+    background: #080808;
+    color: white;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.15);
+}
+
+.input-group input::placeholder {
+    color: #666;
+}
+
+/* REGISTER BUTTON */
+
+#registerButton {
+    width: 100%;
+    height: 52px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(
+        90deg,
+        #9d7418,
+        #f5d76e,
+        #b58b28
+    );
+    color: #080808;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#registerButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.35);
+}
+
+#registerButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* MESSAGE */
+
+#message {
+    min-height: 20px;
+    font-size: 13px;
+    margin-top: 10px;
+    text-align: center;
+    color: var(--light-gold);
+}
+
+/* LOGIN LINK */
+
+.login-link {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--gray);
+}
+
+.login-link a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER */
+
+.footer {
+    margin-top: 35px;
+    padding-top: 18px;
+    border-top: 1px solid #292929;
+    text-align: center;
+    color: #666;
+    font-size: 11px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+    .register-card {
+        padding: 27px 20px;
+        border-radius: 15px;
+    }
+
+    .logo h1 {
+        font-size: 25px;
+    }
+
+    .heading h2 {
+        font-size: 23px;
+    }
+}
