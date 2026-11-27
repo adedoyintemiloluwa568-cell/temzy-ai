@@ -162,49 +162,48 @@ app.post("/api/chat", chatLimiter, requireAuth, async (req, res) => {
             });
         }
 
-        if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) {
-            return res.status(503).json({
-                success: false,
-                error: "AI service is not configured."
-            });
-        }
-
+if (!process.env.GROQ_API_KEY || !process.env.GROQ_MODEL) {
+    return res.status(503).json({
+        success: false,
+        error: "AI service is not configured."
+    });
+}
         const userId = req.session.user.id;
         let activeConversationId = conversationId;
 
-        // CREATE OR VERIFY CONVERSATION
-        if (!activeConversationId) {
-            const created = await pool.query(
-                `INSERT INTO conversations (user_id, title)
-                 VALUES ($1, $2)
-                 RETURNING id`,
-                [userId, "New Conversation"]
-            );
 
-            activeConversationId = created.rows[0].id;
+// CREATE OR VERIFY CONVERSATION
+if (!activeConversationId) {
+    const created = await pool.query(
+        `INSERT INTO conversations (user_id, title)
+         VALUES ($1, $2)
+         RETURNING id`,
+        [userId, "New Conversation"]
+    );
 
-        } else {
-            if (!/^\d+$/.test(String(activeConversationId))) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Invalid conversation ID."
-                });
-            }
+    activeConversationId = created.rows[0].id;
 
-            const check = await pool.query(
-                `SELECT id FROM conversations
-                 WHERE id = $1 AND user_id = $2`,
-                [activeConversationId, userId]
-            );
+} else {
+    if (!/^\d+$/.test(String(activeConversationId))) {
+        return res.status(400).json({
+            success: false,
+            error: "Invalid conversation ID."
+        });
+    }
 
-            if (check.rows.length === 0) {
-                return res.status(404).json({
-                    success: false,
-                    error: "Conversation not found."
-                });
-            }
-        }
+    const check = await pool.query(
+        `SELECT id FROM conversations
+         WHERE id = $1 AND user_id = $2`,
+        [activeConversationId, userId]
+    );
 
+    if (check.rows.length === 0) {
+        return res.status(404).json({
+            success: false,
+            error: "Conversation not found."
+        });
+    }
+}
         // LOAD PREVIOUS MESSAGES
         const previous = await pool.query(
             `SELECT role, content
@@ -226,6 +225,35 @@ app.post("/api/chat", chatLimiter, requireAuth, async (req, res) => {
         );
 
         // UPDATE CONVERSATION TITLE
+// CONNECT TO GROQ AI
+const client = new OpenAI({
+    apiKey: process.env.GROQ_API_KEY,
+    baseURL: "https://api.groq.com/openai/v1"
+});
+
+const response = await client.chat.completions.create({
+    model: process.env.GROQ_MODEL,
+    messages: [
+        {
+            role: "system",
+            content: "You are TEMZY AI, a helpful, friendly and intelligent AI assistant. Give clear and useful answers."
+        },
+        ...history.map(item => ({
+            role: item.role,
+            content: item.content
+        })),
+        {
+            role: "user",
+            content: cleanMessage
+        }
+    ]
+});
+
+const reply = response.choices[0]?.message?.content;
+
+if (!reply) {
+    throw new Error("The AI returned an empty response.");
+}
         await pool.query(
             `UPDATE conversations
              SET title = $1
@@ -233,35 +261,6 @@ app.post("/api/chat", chatLimiter, requireAuth, async (req, res) => {
              AND title = 'New Conversation'`,
             [cleanMessage.slice(0, 150), activeConversationId]
         );
-
-        // CONNECT TO AI
-        const client = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY
-        });
-
-        const response = await client.responses.create({
-            model: process.env.OPENAI_MODEL,
-
-            instructions:
-                "You are TEMZY AI, a helpful, friendly and intelligent AI assistant. Give clear and useful answers.",
-
-            input: [
-                ...history.map(item => ({
-                    role: item.role,
-                    content: item.content
-                })),
-                {
-                    role: "user",
-                    content: cleanMessage
-                }
-            ]
-        });
-
-        const reply = response.output_text;
-
-        if (!reply) {
-            throw new Error("The AI returned an empty response.");
-        }
 
         // SAVE AI RESPONSE
         await pool.query(
